@@ -1,0 +1,300 @@
+:root { --wand-light: #f3f8ff; }
+[data-theme='gryffindor'] { --wand-light: #ff3649; }
+[data-theme='ravenclaw'] { --wand-light: #459aff; }
+[data-theme='hufflepuff'] { --wand-light: #ffd239; }
+[data-theme='slytherin'] { --wand-light: #35ed93; }
+
+.wand-card .wand-illustration { overflow: visible; }
+.wand-illustration.lit::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  left: 50%;
+  width: calc(70% + 40px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(-67deg);
+  --x: calc(20px + (100% - 40px) * var(--tip-x));
+  --y: calc(20px + (100% - 40px) * var(--tip-y));
+  background: radial-gradient(circle at var(--x) var(--y),
+    color-mix(in srgb, white 70%, var(--wand-light)) 0 1px,
+    var(--wand-light) 2px, color-mix(in srgb, var(--wand-light) 64%, transparent) 4px,
+    color-mix(in srgb, var(--wand-light) 22%, transparent) 9px, transparent 20px);
+}
+[data-theme='hogwarts'] .wand-illustration.lit::after { opacity: .68; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wand-card .lit::after { animation: wand-pulse 1.2s ease-in-out infinite alternate; }
+}
+
+@keyframes wand-pulse {
+  from { opacity: .12; }
+}
+
+.entrance {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  container-type: size;
+  overflow: hidden;
+  background: radial-gradient(ellipse, transparent 25%, #0007 90%);
+}
+
+.entrance-scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max(100cqw, 245cqh);
+  aspect-ratio: 1962 / 801;
+}
+
+.entrance-scene div,
+.entrance-scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wall { clip-path: url(#wall-cut); }
+.passage { perspective: 130cqh; }
+.door {
+  clip-path: url(#door-cut);
+  transform-origin: 33.7% 46%;
+  --turn: -88deg;
+}
+[data-theme='ravenclaw'] .door {
+  transform-origin: 62.5% 50%;
+  --turn: 88deg;
+}
+:is([data-theme='hufflepuff'], [data-theme='slytherin']) .passage {
+  clip-path: url(#door-cut);
+}
+[data-theme='hufflepuff'] .door {
+  transform-origin: 49.8% 47%;
+  clip-path: none;
+}
+[data-theme='hufflepuff'] .door img { clip-path: url(#door-cut); }
+[data-theme='slytherin'] .door:first-child {
+  clip-path: inset(0 49.96% 0 0);
+  --slide: -17%;
+}
+[data-theme='slytherin'] .door:last-child {
+  clip-path: inset(0 0 0 49.96%);
+  --slide: 17%;
+}
+
+.entering .hero-content, .entering::after { opacity: 0; }
+.entering .hero-image { filter: brightness(.55); }
+.opening .entrance { animation: pass-through 3.25s both; }
+.opening .entrance-scene { animation: approach 2.85s cubic-bezier(.58,.04,.65,.76) both; }
+.opening .door { animation: swing 1.68s cubic-bezier(.47,0,.26,1) .65s both; }
+[data-theme='hufflepuff'] .opening .door { animation-name: roll; }
+[data-theme='slytherin'] .opening .door { animation-name: slide; }
+.opening .hero-image { animation: room-light 2.35s ease-out .85s both; }
+.opening::after { animation: appear .94s ease-in-out 1.65s both; }
+.opening .hero-content { opacity: 1; }
+.opening .hero-content > * { animation: arrive .9s ease-out 2s both; }
+.opening .hero-content p { animation-delay: 2.16s; }
+
+@keyframes swing {
+  to { transform: rotateY(var(--turn)); filter: brightness(.44); }
+}
+@keyframes slide {
+  to { transform: translateX(var(--slide)); filter: brightness(.6); }
+}
+@keyframes roll {
+  to { transform: translateX(-39%) rotate(-115deg); filter: brightness(.68); }
+}
+@keyframes approach {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.05); }
+  100% { transform: scale(3.35); }
+}
+@keyframes pass-through {
+  0%, 48% { opacity: 1; }
+  79%, 100% { opacity: 0; }
+}
+@keyframes room-light {
+  from { transform: scale(1.05); filter: brightness(.55); }
+  46% { filter: brightness(1.12); }
+  to { transform: scale(1); filter: brightness(1); }
+}
+@keyframes appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(13px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pet-visitor {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  background: radial-gradient(ellipse at 50% 62%, #ffd98930, transparent 70%);
+  filter: drop-shadow(0 0 1px #ffdfa8aa) drop-shadow(0 4px 5px #09071480);
+  transform-origin: bottom center;
+  scale: var(--facing) 1;
+}
+.pet-visitor svg { display: block; width: 100%; overflow: visible; }
+.pet-head, .pet-eye, .pet-tail { transform-box: fill-box; transform-origin: center; }
+.pet-tail { transform-origin: 12% 90%; }
+.pet-owl .pet-head { transform-origin: 50% 80%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pet-visitor { animation: pet-visit var(--visit-time) ease-in-out both; }
+  .pet-toad svg { animation: pet-hop .65s ease-out both; }
+  .pet-owl .pet-head { animation: pet-tilt 2.8s .65s ease-in-out both; }
+  .pet-tail { animation: pet-swish 1.65s ease-in-out infinite alternate; }
+  .pet-eye { animation: pet-blink 2s .15s ease-in-out 2; }
+}
+@keyframes pet-visit {
+  0%, 100% { opacity: 0; transform: translateY(7px) scale(.93); }
+  13%, 84% { opacity: 1; transform: none; }
+}
+@keyframes pet-hop {
+  0% { transform: translate(-15%, 0); }
+  44% { transform: translate(-8%, -24%); }
+  84% { transform: translateY(1%); }
+  100% { transform: none; }
+}
+@keyframes pet-tilt {
+  0%, 100% { transform: none; }
+  23%, 51% { transform: rotate(12deg); }
+  68%, 86% { transform: rotate(-6deg); }
+}
+@keyframes pet-swish {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(13deg); }
+}
+@keyframes pet-blink {
+  0%, 49%, 57%, 100% { transform: scaleY(1); }
+  53% { transform: scaleY(.07); }
+}
+
+[data-quiz-id] { position: relative; }
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .section-heading.with-peeking-pet { padding-right: clamp(88px, 26vw, 106px); }
+}
+@media (min-width: 641px) and (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .section-heading.with-peeking-pet h2 { max-width: calc(50% - 112px); }
+}
+@media (min-width: 961px) and (hover: none) and (prefers-reduced-motion: no-preference) {
+  .section-heading.with-peeking-pet h2 { max-width: calc(33.333% - 118px); }
+}
+.pet-visitor:is(.cat-peek, .cat-stretch, .cat-hunt) { background: none; }
+.cat-swish { transform-box: view-box; transform-origin: 0 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cat-stretch .cat-swish { animation: stretch-tail var(--visit-time) ease-in-out both; }
+  .cat-stretch .pet-eye { animation: stretch-blink var(--visit-time) ease-in-out both; }
+  .cat-crest .cat-swish { animation: crest-swish 1.12s ease-in-out infinite alternate; }
+  .cat-crest .pet-eye { animation-delay: .6s; }
+  .cat-peek { animation: none; }
+  .cat-peek .cat-paw { animation: catch-edge var(--visit-time) ease-in-out both; }
+  .cat-peek .cat-paw.second { animation-delay: .12s; animation-duration: calc(var(--visit-time) - .12s); }
+  .cat-peek .cat-rise { animation: look-over-edge var(--visit-time) ease-in-out both; }
+  .cat-peek .pet-head { animation: curious-tilt var(--visit-time) ease-in-out both; }
+  .cat-peek .pet-eye { animation: curious-blink var(--visit-time) ease-in-out both; }
+  .cat-hunt { animation: pounce var(--visit-time) linear both; }
+  .cat-hunt .cat-swish { animation: stalk-tail .38s ease-in-out infinite alternate; }
+  .cat-hunt .pet-eye { animation: none; }
+  .cat-hunt .cat-pupil { animation: watch-spark 1.2s ease-in-out var(--pulse-delay) infinite alternate; }
+  .cat-hunt .cat-ground { animation: leave-ground var(--visit-time) linear both; }
+}
+
+@keyframes stretch-tail {
+  0%, 15%, 85%, 100% { transform: none; }
+  40%, 61% { transform: translateY(-3px) rotate(23deg); }
+}
+@keyframes stretch-blink {
+  0%, 32%, 76%, 100% { transform: none; }
+  43%, 60% { transform: scaleY(.1); }
+}
+@keyframes crest-swish {
+  from { transform: rotate(-17deg); }
+  to { transform: rotate(20deg); }
+}
+@keyframes catch-edge {
+  0%, 100% { transform: translateY(11px); opacity: 0; }
+  6%, 94% { transform: translateY(-4px); opacity: 1; }
+  10%, 90% { transform: none; opacity: 1; }
+}
+@keyframes look-over-edge {
+  0%, 14%, 90%, 100% { transform: translateY(81px); }
+  29%, 77% { transform: translateY(0); }
+}
+@keyframes curious-blink {
+  0%, 30%, 35%, 100% { transform: none; }
+  32.5% { transform: scaleY(.05); }
+}
+@keyframes curious-tilt {
+  0%, 38%, 72%, 100% { transform: none; }
+  46%, 69% { transform: rotate(16deg); }
+}
+@keyframes stalk-tail {
+  from { transform: rotate(-19deg); }
+  to { transform: rotate(23deg); }
+}
+@keyframes watch-spark {
+  from { transform: translate(-1px, 0) scaleX(1.22); }
+  to { transform: translate(1px, -1px) scaleX(.85); }
+}
+@keyframes leave-ground {
+  0%, 75% { opacity: .4; }
+  80%, 100% { opacity: 0; }
+}
+@keyframes pounce {
+  0% { opacity: 0; }
+  12%, 70% { opacity: 1; transform: none; }
+  76% { transform: translate(-4px, 2px); animation-timing-function: ease-out; }
+  89% { opacity: 1; transform: translate(calc(var(--jump-x) * .75), calc(var(--jump-y) * .75 - 6px)); }
+  97%, 100% { opacity: 0; transform: translate(var(--jump-x), var(--jump-y)); }
+}
+
+.pet-visitor:is(.owl-peek, .owl-drop, .owl-spread) { background: none; }
+.pet-owl:is(.owl-peek, .owl-drop, .owl-spread, .owl-watch) .pet-head {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: none;
+}
+.pet-owl.owl-peek, .owl-peek .pet-eye, .owl-watch .pet-eye { animation: none; }
+.owl-peek svg { overflow: hidden; }
+.owl-drop {
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  animation: owl-landing var(--visit-time) ease-out both;
+}
+.owl-drop svg { flex: none; aspect-ratio: 1; }
+.owl-drop .pet-eye { animation: owl-impact var(--visit-time) ease-in-out both; }
+.owl-glint {
+  fill: var(--wand-light);
+  filter: drop-shadow(0 0 2px var(--wand-light));
+  animation: wand-pulse 1.2s ease-in-out var(--pulse-delay) infinite alternate;
+}
+[data-theme='hogwarts'] .owl-glint { opacity: .68; }
+
+@keyframes owl-landing {
+  0%, 100% { opacity: 0; }
+  8%, 82% { opacity: 1; }
+}
+@keyframes owl-impact {
+  0%, 20%, 36%, 76%, 83%, 100% { transform: none; }
+  24%, 29%, 79% { transform: scaleY(.06); }
+}
+
+.pet-toad:is(.toad-peek, .toad-bump, .toad-hops, .toad-tongue) { background: none; }
+.pet-toad:is(.toad-peek, .toad-bump, .toad-hops, .toad-tongue) svg,
+.pet-toad.toad-peek, .toad-tongue .pet-eye { animation: none; }
+.toad-peek svg { overflow: hidden; }
+.toad-tongue .pet-head { transform-box: view-box; transform-origin: 0 0; }
+.toad-bump .pet-eye { animation: toad-flinch var(--visit-time) ease-in-out both; }
+@keyframes toad-flinch {
+  0%, 35%, 52%, 60%, 70%, 100% { transform: none; }
+  38%, 46%, 63% { transform: scaleY(.08); }
+}

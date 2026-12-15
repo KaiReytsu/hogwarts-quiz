@@ -1,0 +1,220 @@
+@font-face {
+  font-family: 'Marck Script';
+  src: url('./assets/letter/marck-script.ttf') format('truetype');
+  font-display: swap;
+}
+
+#owl-post {
+  --ink-green: #03513b;
+  --hand: 'Marck Script', Georgia, cursive;
+  width: min(660px, 100% - 12px);
+  max-width: none;
+  max-height: calc(100dvh - 12px);
+  padding: 0 clamp(10px, 3vw, 28px) 25px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#owl-post::backdrop {
+  background: radial-gradient(ellipse at center, #121620a8, #02050bf5);
+  backdrop-filter: blur(7px);
+}
+html:has(#owl-post[open]) { overflow: hidden; }
+.post-bar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 52px;
+  margin-bottom: 10px;
+  z-index: 4;
+  color: var(--accent-strong);
+}
+.post-bar h2 {
+  font: 400 clamp(1.15rem, 4vw, 1.55rem)/1.15 var(--display);
+  text-align: center;
+  padding: 6px 40px;
+  text-shadow: 0 2px 6px #000;
+}
+#owl-post:has(#admission:not([hidden])) .post-bar {
+  background: var(--background);
+  border-radius: 12px 12px 0 0;
+  margin-bottom: 0;
+}
+#post-close {
+  position: absolute;
+  right: 7px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--accent-strong);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+#post-close:hover { border-color: var(--accent); }
+.paper {
+  color: var(--ink-green);
+  background: #e6d3ac url('./assets/letter/paper.jpg') center / 100% 100% no-repeat;
+  box-shadow: inset 0 0 18px #6b380e47, inset 0 0 2px #4e2916;
+  border-radius: 3px 6px 2px 5px;
+}
+#envelope {
+  position: relative;
+  width: 100%;
+  min-height: clamp(235px, 54vw, 345px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: rotateZ(-1.6deg);
+  transition: transform .3s ease;
+}
+#envelope:not([hidden]) { display: grid; }
+#envelope:hover { transform: translateY(-4px) rotateZ(-.35deg); }
+#envelope:focus-visible { outline-offset: 6px; }
+.envelope-front, .envelope-back {
+  min-width: 0;
+  grid-area: 1 / 1;
+  position: relative;
+  box-shadow: inset 0 0 20px #81451244, 0 12px 22px #0005;
+}
+.envelope-front {
+  display: grid;
+  align-items: center;
+  padding: clamp(40px, 9vw, 65px) 9% clamp(28px, 6vw, 48px) 12%;
+}
+.address {
+  display: grid;
+  min-width: 0;
+  gap: .15em;
+  text-align: left;
+  font: 400 clamp(1.23rem, 4.65vw, 1.95rem)/1.2 var(--hand);
+  transform: rotate(-2deg);
+  overflow-wrap: anywhere;
+}
+#post-recipient { font-size: 1.17em; padding-right: 14%; }
+#post-detail { padding-left: 5%; }
+#post-street { padding-left: 10%; }
+#post-browser { padding-left: 15%; }
+.postmark {
+  position: absolute;
+  width: 14%;
+  top: 7%;
+  right: 6%;
+  transform: rotate(14deg);
+  opacity: .65;
+}
+#post-hint {
+  margin: 30px 0 0;
+  font-size: .92rem;
+  color: var(--ink);
+  text-align: center;
+  text-wrap: balance;
+  transition: opacity .25s;
+}
+.envelope-back {
+  visibility: hidden;
+  background-color: #b39366;
+  background-blend-mode: multiply;
+}
+.envelope-fold, .envelope-flap, .envelope-flap .paper {
+  position: absolute;
+  inset: 0;
+}
+.envelope-fold {
+  clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+}
+.envelope-flap {
+  transform-origin: top;
+  filter: drop-shadow(0 3px 4px #4d270e55);
+}
+.envelope-flap .paper { clip-path: polygon(0 0, 100% 0, 54% 60%, 50% 62%, 46% 60%); }
+.wax-seal {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  width: 16%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 46% 54% 49% 42% / 52% 47% 54% 48%;
+  background: radial-gradient(circle, #9f1f1b 42%, #4f0706 45%, #da5b3e 48%, #8d160d 53%, #590906 65%, #b53523);
+  box-shadow: 0 3px 2px #420605, 0 6px 8px #2c0c0580, inset 2px 3px 3px #f4986a99;
+  font: bold clamp(1.35rem, 6vw, 2.45rem)/1 var(--display);
+  color: #86170e;
+  text-shadow: 0 -2px 1px #440b04, 0 1px 1px #fa8467;
+}
+#envelope.opening {
+  --half-turn: .34s;
+  transform: none;
+  animation: lower-envelope .3s ease-in 1.3s forwards;
+  cursor: default;
+}
+.opening .envelope-front { animation: turn-front var(--half-turn) ease-in forwards; }
+.opening .envelope-back { animation: turn-back var(--half-turn) ease-out var(--half-turn) forwards; }
+.opening .envelope-flap { animation: lift-flap .44s ease-in-out 1.1s forwards; }
+.opening .wax-seal { animation: lift-seal .2s ease-in .92s forwards; }
+#envelope.opening + #post-hint { opacity: 0; }
+
+#admission {
+  padding: clamp(25px, 6vw, 44px) clamp(24px, 7vw, 62px);
+  background-image:
+    linear-gradient(transparent 33%, #724c2717 33.25%, #fff6dd40 33.5%, transparent 34%,
+      transparent 66%, #724c2717 66.25%, #fff6dd40 66.5%, transparent 67%),
+    url('./assets/letter/paper.jpg');
+  font: 400 clamp(1rem, 2.6vw, 1.16rem)/1.46 var(--display);
+  overflow-wrap: anywhere;
+  animation: draw-letter .58s cubic-bezier(.21,.72,.26,1) both;
+}
+#admission header {
+  text-align: center;
+  border-bottom: 3px double #17533870;
+  padding-bottom: .8em;
+  margin-bottom: 1em;
+}
+.school-mark { display: block; width: clamp(56px, 13vw, 80px); margin: 0 auto 6px; }
+#school-name {
+  font: 600 clamp(1.14rem, 3.8vw, 1.6rem)/1.07 var(--display);
+  text-transform: uppercase;
+  text-wrap: balance;
+  letter-spacing: .035em;
+}
+#school-head { margin-top: .55em; font-size: .88em; font-style: italic; }
+#admission > p { margin: .75em 0; text-wrap: pretty; }
+#letter-greeting { font: 400 1.35em/1.1 var(--hand); }
+#admission footer { margin-top: 1.2em; }
+#letter-signature { font: 400 1.65em/1.25 var(--hand); margin: .15em 0; }
+#letter-role { font-style: italic; font-size: .9em; }
+
+@keyframes turn-front {
+  from { transform: perspective(1200px) rotateY(0deg) scale(1); visibility: visible; }
+  to { transform: perspective(1200px) rotateY(90deg) scale(.94); visibility: hidden; }
+}
+@keyframes turn-back {
+  from { transform: perspective(1200px) rotateY(-90deg) scale(.94); visibility: visible; }
+  to { transform: perspective(1200px) rotateY(0deg) scale(.92); visibility: visible; }
+}
+@keyframes lower-envelope {
+  to { transform: translateY(28%) scale(.94); opacity: 0; }
+}
+@keyframes lift-flap {
+  to { transform: perspective(800px) rotateX(165deg); }
+}
+@keyframes lift-seal {
+  to { transform: translate(-50%, -30%) rotate(16deg) scale(1.1); opacity: 0; }
+}
+@keyframes draw-letter {
+  from { transform: translateY(16%) rotate(-3deg) scale(.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #admission, #envelope.opening, #envelope.opening * { animation: none; }
+  #envelope, #envelope:hover { transform: none; }
+}
