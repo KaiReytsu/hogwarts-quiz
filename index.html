@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="./styles.css?v=19">
     <link rel="stylesheet" href="./letter.css?v=3">
     <link rel="stylesheet" href="./home-effects.css?v=25">
-    <script type="module" src="./src/app.js?v=27"></script>
   </head>
   <body>
     <header class="topbar">
@@ -138,7 +137,49 @@
         </footer>
       </article>
     </dialog>
-    <main class="shell" id="app"></main>
+    <main class="shell" id="app">
+      <section id="startup-help" class="flow" role="status" hidden>
+        <p id="startup-message"></p>
+        <div class="flow-actions">
+          <code id="startup-code"></code>
+          <button type="button" class="button button-primary" id="startup-retry"></button>
+        </div>
+      </section>
+    </main>
     <noscript><p class="shell">Enable JavaScript to take the quizzes.</p></noscript>
+    <script>
+      (function () {
+        var code = 'START';
+        var help = document.getElementById('startup-help');
+        var retry = document.getElementById('startup-retry');
+        var ru = /^ru/i.test(navigator.language);
+        retry.textContent = ru ? 'Обновить страницу' : 'Reload page';
+        retry.onclick = function () { window.location.reload(); };
+        function showHelp(reason) {
+          if (!document.getElementById('startup-help')) return;
+          document.getElementById('startup-message').textContent = ru
+            ? 'Тесты пока не загрузились. Обновите страницу или откройте ссылку в браузере телефона через меню мессенджера.'
+            : 'The quizzes have not loaded. Reload the page or open this link in your device’s browser using the messaging app menu.';
+          document.getElementById('startup-code').textContent = reason;
+          help.lang = ru ? 'ru' : 'en';
+          help.hidden = false;
+        }
+        function startupError(event) {
+          if (event.error || event.target === window) {
+            code = event.error instanceof SyntaxError ? 'SYNTAX' : 'START-' + (event.lineno || 0);
+          } else if (event.target.tagName === 'SCRIPT') {
+            code = 'MODULE';
+          }
+        }
+        var timer = setTimeout(function () { showHelp('WAIT'); }, 12000);
+        window.addEventListener('error', startupError, true);
+        document.addEventListener('DOMContentLoaded', function () {
+          clearTimeout(timer);
+          window.removeEventListener('error', startupError, true);
+          showHelp(code);
+        });
+      }());
+    </script>
+    <script type="module" src="./src/app.js?v=28"></script>
   </body>
 </html>

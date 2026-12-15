@@ -17,7 +17,7 @@ function locateTip(image) {
   }
 }
 
-const wandObserver = new IntersectionObserver(entries => {
+const wandObserver = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
   for (const { target, isIntersecting } of entries) {
     if (!isIntersecting) continue;
     wandObserver.unobserve(target);
@@ -26,7 +26,7 @@ const wandObserver = new IntersectionObserver(entries => {
 }, { threshold: 0.5 });
 
 export function lightWand(image) {
-  wandObserver.disconnect();
+  wandObserver?.disconnect();
   if (!image) return;
   image.decode().then(() => {
     if (!image.isConnected) return;
@@ -35,7 +35,8 @@ export function lightWand(image) {
     if (!tip) return;
     frame.style.setProperty('--tip-x', tip.x);
     frame.style.setProperty('--tip-y', tip.y);
-    wandObserver.observe(frame);
+    if (wandObserver) wandObserver.observe(frame);
+    else frame.classList.add('lit');
   }).catch(() => {});
 }
 

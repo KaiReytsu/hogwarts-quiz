@@ -8,7 +8,7 @@ import { locales } from './locales.js?v=19';
 import { createProfiles } from './profile.js?v=17';
 import { wandImagePath } from './wand-image.js?v=9';
 import { wandProfile } from './wand-profiles.js';
-import { lightWand, prepareRoom, openRoom } from './home-effects.js?v=5';
+import { lightWand, prepareRoom, openRoom } from './home-effects.js?v=6';
 import { positionPatronus } from './patronus-card.js?v=8';
 import { petQuestion, updatePet } from './pet.js?v=26';
 
@@ -35,7 +35,7 @@ const arrow = (direction = '') => `<span class="arrow ${direction}" aria-hidden=
 const sigil = id => `<span class="sigil-box" data-quiz="${id}" aria-hidden="true"><span class="sigil sigil-${id}"></span></span>`;
 const patronusName = name => copy.patronusNames?.[name] ?? name;
 function patronusImage(name) {
-  const slug = name.toLowerCase().replaceAll('.', '').replaceAll(' ', '-');
+  const slug = name.toLowerCase().replace(/\./g, '').replace(/ /g, '-');
   return `<img class="patronus-image" src="./assets/patronuses/${slug}.png" alt="${patronusName(name)}">`;
 }
 
@@ -66,14 +66,15 @@ function readPreference(key) {
 
 function readLanguage() {
   const saved = readPreference(languageKey);
-  if (Object.hasOwn(locales, saved)) return saved;
+  const supported = Object.keys(locales);
+  if (supported.includes(saved)) return saved;
   const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
-  return preferences.map(preference => preference.split('-')[0]).find(code => Object.hasOwn(locales, code)) ?? 'en';
+  return preferences.map(preference => preference.split('-')[0]).find(code => supported.includes(code)) ?? 'en';
 }
 
 function readUnit() {
   const saved = readPreference(unitKey);
-  if (Object.hasOwn(copy.units, saved)) return saved;
+  if (Object.keys(copy.units).includes(saved)) return saved;
   return language === 'ru' ? 'cm' : 'in';
 }
 
@@ -385,7 +386,7 @@ function getRoute() {
   const hash = window.location.hash.slice(1);
   const [id, section] = hash.split('/');
   if (localAdmin && id === 'admin') return { admin: true };
-  if (!Object.hasOwn(questions.ru, id)) return { id: null, index: hash === 'quizzes' };
+  if (!quizIds.includes(id)) return { id: null, index: hash === 'quizzes' };
   return { id, result: section !== 'quiz' && (state[id].manual || (state[id].submitted && (section === 'result' || state[id].finished))) };
 }
 
