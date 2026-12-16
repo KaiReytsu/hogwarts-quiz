@@ -26,6 +26,16 @@ export function scoreHouse(answers) {
   return { ranking, leaders };
 }
 
+export function savedHouseChoice(saved) {
+  if (saved.houseChoice !== undefined) {
+    return houses.find(house => house.id === saved.houseChoice)?.id ?? null;
+  }
+  // Older saves recorded a choice only when the highest scores were tied.
+  const { leaders } = scoreHouse(saved.submitted);
+  if (leaders.length === 1) return leaders[0].id;
+  return leaders.find(house => house.id === saved.chosenHouse)?.id ?? null;
+}
+
 const patronusGroupSizes = [5, 6, 5, 6, 5, 6, 5];
 const rarity = { 5: 'Common', 6: 'Unusual', 7: 'Very rare' };
 

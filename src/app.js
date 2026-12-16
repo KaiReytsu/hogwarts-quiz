@@ -1,10 +1,10 @@
 import { houseQuestions, patronusQuestions, wandQuestions } from './questions.js?v=10';
 import { englishQuestions } from './questions.en.js?v=29';
-import { scoreHouse, resolvePatronus, scoreWand } from './scoring.js?v=3';
+import { houses, savedHouseChoice, scoreHouse, resolvePatronus, scoreWand } from './scoring.js?v=30';
 import { patronusCategories } from './scoring-data.js';
 import { patronusProfiles } from './patronus-profiles.js';
 import { adminPage, manualResult, previewPanel, readPanel } from './admin.js?v=26';
-import { locales } from './locales.js?v=19';
+import { locales } from './locales.js?v=30';
 import { createProfiles } from './profile.js?v=17';
 import { wandImagePath } from './wand-image.js?v=9';
 import { wandProfile } from './wand-profiles.js';
@@ -114,7 +114,7 @@ function readState(id) {
     index: Math.min(Math.max(0, last), firstUnanswered < 0 ? bank.length - 1 : firstUnanswered),
     submitted: validSubmission ? submitted : null,
     finished: Boolean(validSubmission && saved.finished),
-    chosenHouse: typeof saved?.chosenHouse === 'string' ? saved.chosenHouse : null,
+    houseChoice: id === 'house' && validSubmission ? savedHouseChoice(saved) : null,
     tieChoices: Array.isArray(saved?.tieChoices) ? saved.tieChoices : [],
     manual: manualResult(id, saved?.manual),
     manualPet: id === 'house' ? manualResult('pet', saved?.manualPet) : undefined,
@@ -137,12 +137,7 @@ function saveState(id) {
 }
 
 function activeHouse() {
-  if (state.house.manual) return state.house.manual;
-  const { submitted, chosenHouse } = state.house;
-  if (!submitted) return null;
-  const { leaders } = scoreHouse(submitted);
-  if (leaders.length === 1) return leaders[0].id;
-  return leaders.find(house => house.id === chosenHouse)?.id ?? null;
+  return state.house.manual ?? state.house.houseChoice;
 }
 
 function updateTheme(houseId) {
@@ -282,14 +277,16 @@ function quizPage(id) {
     <fieldset class="options" aria-labelledby="page-title">
       ${options.map((option, position) => renderOption(option, position, answers[index] === position)).join('')}
     </fieldset>
-    <div class="flow-actions">
-      ${index ? `<button class="button" type="button" data-action="previous">${arrow('arrow-back')} ${copy.previous}</button>` : ''}
-      ${submitted ? `<a class="button" href="#${id}/result">${copy.lastResult}</a>` : ''}
+    <div class="quiz-nav">
+      <button class="button" type="button" data-action="previous" ${index === 0 ? 'disabled' : ''}>
+        ${arrow('arrow-back')} ${copy.previous}
+      </button>
+      ${submitted ? `<a href="#${id}/result">${copy.lastResult}</a>` : ''}
       <button class="button button-primary" type="submit" ${answers[index] === null ? 'disabled' : ''}>
         ${isLast ? copy.reveal : copy.next} ${arrow()}
       </button>
     </div>
-  </form>`);
+  </form>`, 'quiz-flow');
 }
 
 function resultHeader(id, title, description, illustration) {
@@ -301,20 +298,64 @@ function resultHeader(id, title, description, illustration) {
   </header>`;
 }
 
-function houseResult(answers, houseId) {
-  if (!houseId) {
-    const { leaders } = scoreHouse(answers);
-    return `${resultHeader('house', copy.hatstall, copy.houseTie)}
-      <div class="tie-actions">
-        ${leaders.map(({ id }) => `<button class="button" type="button" data-action="choose-house" data-house="${id}">
-          ${houseCrest(id)} ${copy.houses[id].name}
-        </button>`).join('')}
-      </div>`;
+function sortingPage(showList) {
+  const { manual, submitted } = state.house;
+  const suggestions = manual ? [manual] : scoreHouse(submitted).leaders.map(house => house.id);
+  const tie = suggestions.length > 1;
+  const [first] = suggestions;
+  const current = activeHouse();
+  const quote = `<figure class="sorting-quote">
+    <blockquote>${copy.sortingQuote}</blockquote>
+    <figcaption>${copy.sortingSpeaker}</figcaption>
+  </figure>`;
+  const cancel = current ? `<a class="sorting-link" href="#house/result">${copy.keepHouse(copy.houses[current].name)}</a>` : '';
+
+  if (!tie && !showList) {
+    return frame(`<div class="sorting-verdict">
+      <header class="result-top">
+        <img class="sorting-room" src="./assets/houses/${first}.webp" alt="">
+        ${houseCrest(first)}
+        <span class="card-category">${copy.hatDecision}</span>
+        <h1 id="page-title" tabindex="-1">${copy.houses[first].name}</h1>
+        <p>${copy.houses[first].motto}</p>
+      </header>
+      ${quote}
+      <div class="sorting-actions">
+        <button class="button button-primary" type="button" data-action="choose-house" data-house="${first}">${copy.acceptHouse}</button>
+        <a class="button" href="#house/choose">${copy.chooseAnother}</a>
+      </div>
+      ${current !== first ? cancel : ''}
+    </div>`, 'result-flow sorting-flow');
   }
 
+  return frame(`<header class="result-top sorting-heading">
+      <h1 id="page-title" tabindex="-1">${tie ? copy.hatstall : copy.chooseHouse}</h1>
+      ${tie ? `<p>${copy.houseTie}</p>` : ''}
+    </header>
+    ${tie ? quote : ''}
+    <div class="house-options">
+      ${houses.map(({ id }) => {
+        const house = copy.houses[id];
+        const label = id === current ? copy.categories.house : suggestions.includes(id) ? copy.hatPick : '';
+        return `<button type="button" class="house-option" data-house="${id}" data-action="choose-house" data-theme="${id}">
+          <img class="sorting-room" src="./assets/houses/${id}.webp" alt="">
+          ${houseCrest(id)}
+          <span class="house-option-text">
+            ${label ? `<span class="house-badge">${label}</span>` : ''}
+            <strong>${house.name}</strong>
+            <span>${house.motto}</span>
+          </span>
+        </button>`;
+      }).join('')}
+    </div>
+    ${cancel || (tie ? '' : `<a class="sorting-link" href="#house/sorting">${copy.backToHat}</a>`)}`, 'result-flow sorting-flow');
+}
+
+function houseResult(answers, houseId) {
   const house = copy.houses[houseId];
   return `<article class="house-profile">
     ${resultHeader('house', house.name, house.motto, houseCrest(houseId))}
+    <a class="sorting-link" href="#house/sorting">${copy.reviewHouse}</a>
     <p class="house-intro">${house.description}</p>
     <section class="results-section">
       <h2>${copy.houseHistory}</h2>
@@ -387,7 +428,9 @@ function getRoute() {
   const [id, section] = hash.split('/');
   if (localAdmin && id === 'admin') return { admin: true };
   if (!quizIds.includes(id)) return { id: null, index: hash === 'quizzes' };
-  return { id, result: section !== 'quiz' && (state[id].manual || (state[id].submitted && (section === 'result' || state[id].finished))) };
+  const review = id === 'house' && (section === 'sorting' || section === 'choose');
+  const result = section !== 'quiz' && (state[id].manual || (state[id].submitted && (section === 'result' || review || state[id].finished)));
+  return { id, result, sorting: id === 'house' && result && (review || !activeHouse()), showList: section === 'choose' };
 }
 
 function render({ moveFocus = false, scrollToQuizzes = moveFocus } = {}) {
@@ -411,8 +454,11 @@ function render({ moveFocus = false, scrollToQuizzes = moveFocus } = {}) {
   } else if (route.id) {
     const { id } = route;
     document.title = `${copy.quizzes[id].title} | ${copy.siteTitle}`;
-    app.innerHTML = route.result ? resultPage(id, houseId) : quizPage(id);
-    if (id === 'house' && route.result && houseId) prepareRoom(houseId);
+    if (route.sorting) app.innerHTML = sortingPage(route.showList);
+    else if (route.result) {
+      app.innerHTML = resultPage(id, houseId);
+      if (id === 'house') prepareRoom(houseId);
+    } else app.innerHTML = quizPage(id);
   } else {
     document.title = copy.siteTitle;
     app.innerHTML = homePage(houseId);
@@ -506,7 +552,7 @@ app.addEventListener('submit', event => {
   if (current.answers.includes(null)) return;
   current.submitted = [...current.answers];
   current.finished = true;
-  current.chosenHouse = null;
+  current.houseChoice = null;
   current.tieChoices = [];
   current.manual = null;
   saveState(id);
@@ -550,8 +596,10 @@ app.addEventListener('click', event => {
       navigate(`#${id}/quiz`);
       break;
     case 'choose-house':
-      current.chosenHouse = control.dataset.house;
+      if (current.manual) current.manual = control.dataset.house;
+      else current.houseChoice = control.dataset.house;
       saveState(id);
+      history.replaceState(null, '', '#house/result');
       render({ moveFocus: true });
       break;
   }
