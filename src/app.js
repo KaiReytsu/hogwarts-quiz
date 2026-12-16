@@ -1,5 +1,5 @@
 import { houseQuestions, patronusQuestions, wandQuestions } from './questions.js?v=10';
-import { englishQuestions } from './questions.en.js';
+import { englishQuestions } from './questions.en.js?v=29';
 import { scoreHouse, resolvePatronus, scoreWand } from './scoring.js?v=3';
 import { patronusCategories } from './scoring-data.js';
 import { patronusProfiles } from './patronus-profiles.js';

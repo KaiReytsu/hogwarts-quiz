@@ -1,5 +1,3 @@
-import { patronusQuestions } from './questions.js';
-
 const houseQuestions = [
   ['Which time of day do you prefer?', ['Dawn', 'Dusk']],
   ['Which place draws you in more?', ['Forest', 'River']],
@@ -31,6 +29,47 @@ const houseQuestions = [
   ['Which direction would you choose?', ['Left', 'Right']],
 ];
 
+const patronusOptions = [
+  ['Shine', 'Glitter', 'Glow'],
+  ['Dream', 'Discover', 'Dance'],
+  ['Leaf', 'Blade', 'Thorn'],
+  ['Seek', 'Protect', 'Serve'],
+  ['Sun', 'Wind', 'Rain'],
+  ['Sweet', 'Salt'],
+  ['Make', 'Improve'],
+  ['Rough', 'Smooth'],
+  ['Warm', 'Cold'],
+  ['Bright', 'Shadow'],
+  ['Blood', 'Bone'],
+  ['Stone', 'Wood', 'Earth'],
+  ['Lead', 'Save', 'Escape'],
+  ['Think', 'Feel', 'Sense'],
+  ['Over', 'Under', 'Around'],
+  ['Play', 'Prowl', 'Preen'],
+  ['Lost', 'Found'],
+  ['Speak', 'Silent'],
+  ['Together', 'Alone'],
+  ['Forever', 'Sometimes'],
+  ['Who', 'Why'],
+  ['Free', 'Safe'],
+  ['Hope', 'Trust', 'Love'],
+  ['Watch', 'Listen', 'Touch'],
+  ['Black', 'White', 'Grey'],
+  ['Comfort', 'Advise', 'Impress'],
+  ['Mind', 'Heart', 'Spirit'],
+  ['Asleep', 'Awake'],
+  ['Hunt', 'Create'],
+  ['High', 'Deep'],
+  ['Ripple', 'Wave'],
+  ['Sharp', 'Sleek'],
+  ['Frost', 'Dew'],
+  ['Charm', 'Jinx'],
+  ['Serenity', 'Glory'],
+  ['Myth', 'Legend'],
+  ['Enchant', 'Bewitch'],
+  ['Eternal', 'Impossible'],
+];
+
 const wandQuestions = [
   ['How tall are you compared with people your age?', ['Below average', 'Average', 'Above average']],
   ['What colour are your eyes?', ['Dark brown or black', 'Brown', 'Hazel (green-brown)', 'Blue', 'Blue-grey', 'Blue-green', 'Green', 'Grey', 'Another colour']],
@@ -43,9 +82,6 @@ const wandQuestions = [
 
 export const englishQuestions = {
   house: houseQuestions,
-  patronus: patronusQuestions.map(([, options]) => [
-    'Which word feels right to you?',
-    options.map(option => option.split(' — ')[1]),
-  ]),
+  patronus: patronusOptions.map(options => ['Which word feels right to you?', options]),
   wand: wandQuestions,
 };
